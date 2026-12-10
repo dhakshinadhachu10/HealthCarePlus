@@ -1,9 +1,8 @@
+
 require("dotenv").config();
 
 const dns = require("node:dns");
-
 dns.setServers(["8.8.8.8", "8.8.4.4"]);
-
 
 const express = require("express");
 const mongoose = require("mongoose");
@@ -15,10 +14,7 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-// ===============================
-// Mongoose Schema
-// ===============================
-
+// Appointment Schema
 const appointmentSchema = new mongoose.Schema(
   {
     doctor: { type: String, required: true },
@@ -32,40 +28,27 @@ const appointmentSchema = new mongoose.Schema(
     email: { type: String, required: true },
     reason: { type: String }
   },
-  {
-    timestamps: true
-  }
+  { timestamps: true }
 );
 
 // Model
-const Appointment = mongoose.model(
-  "Appointment",
-  appointmentSchema
-);
+const Appointment = mongoose.model("Appointment", appointmentSchema);
 
-// ===============================
 // Test API
-// ===============================
-
 app.get("/", (req, res) => {
   res.send("HealthCare+ Server Running");
 });
 
-// ===============================
-// CREATE APPOINTMENT
-// ===============================
-
+// Create Appointment
 app.post("/api/appointments", async (req, res) => {
   try {
     const appointment = new Appointment(req.body);
-
     const result = await appointment.save();
 
     res.status(201).json({
       message: "Appointment booked successfully",
       data: result
     });
-
   } catch (error) {
     res.status(500).json({
       message: "Appointment booking failed",
@@ -74,16 +57,11 @@ app.post("/api/appointments", async (req, res) => {
   }
 });
 
-// ===============================
-// GET ALL APPOINTMENTS
-// ===============================
-
+// Get All Appointments
 app.get("/api/appointments", async (req, res) => {
   try {
     const appointments = await Appointment.find();
-
     res.status(200).json(appointments);
-
   } catch (error) {
     res.status(500).json({
       message: "Failed to fetch appointments",
@@ -92,22 +70,19 @@ app.get("/api/appointments", async (req, res) => {
   }
 });
 
-// ===============================
-// SERVER + DATABASE CONNECTION
-// ===============================
-
+// Server + Database Connection
 const PORT = process.env.PORT || 5000;
 
 mongoose
   .connect(process.env.MONGODB_URI)
   .then(() => {
     console.log("MongoDB Connected Successfully");
+
+    app.listen(PORT, () => {
+      console.log(`Server running on port ${PORT}`);
+    });
   })
   .catch((error) => {
     console.log("MongoDB Connection Failed:", error.message);
+    process.exit(1);
   });
-
-
-app.listen(PORT, () => {
-    console.log(`Server running at http://localhost:${PORT}`);
-});
