@@ -1,0 +1,114 @@
+# HealthCare+
+
+A responsive doctor-appointment website. Patients can browse doctors, filter by specialization, and book an appointment. Appointments are stored in MongoDB through a small Express REST API.
+
+## Features
+
+- Landing page with hero section and quick links
+- Doctors listing with specialty filter
+- About and Contact pages
+- Appointment booking form that remembers the selected doctor
+- Appointments saved to MongoDB
+- Responsive layout for desktop and mobile
+- No frontend build step required
+
+## Tech stack
+
+- **Frontend:** HTML5, CSS3, vanilla JavaScript
+- **Backend:** Node.js, Express 5, Mongoose, CORS
+- **Database:** MongoDB
+
+## Project structure
+
+```text
+HealthCare+
+├── backend/
+│   ├── package.json
+│   ├── package-lock.json
+│   └── server.js          # Express API + Mongoose model
+├── css/                   # All stylesheets
+├── images/                # Logo and doctor images
+├── js/                    # Frontend scripts
+├── index.html             # Home page
+├── doctors.html           # Doctor listing
+├── appointment.html       # Booking form
+├── about.html
+├── contact.html
+└── code.md                # JavaScript explanation notes
+```
+
+## Requirements
+
+- Node.js 18 or newer
+- MongoDB running on `mongodb://localhost:27017`
+
+> The MongoDB connection string is currently hard-coded in `backend/server.js`. Change it there if you use MongoDB Atlas or a different port.
+
+## Run locally
+
+### 1. Start the backend
+
+```bash
+cd backend
+npm install
+npm run dev
+```
+
+You should see:
+
+```text
+MongoDB Connected
+Server running on http://localhost:3000
+```
+
+### 2. Open the frontend
+
+Either open `index.html` directly in your browser, or serve the folder with any static server:
+
+```bash
+npx serve .
+```
+
+Then visit the URL shown by the static server (usually `http://localhost:3000` — use a different port for the static server, for example `npx serve . -l 5500`, because the backend already uses 3000).
+
+> The frontend calls `http://localhost:3000/api/appointments`. If you change the backend port or host, update the URL in `js/appointment.js`.
+
+## API endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/` | Health check: `HealthCare+ Server Running` |
+| POST | `/api/appointments` | Book a new appointment |
+| GET | `/api/appointments` | List all appointments |
+
+### Example POST body
+
+```json
+{
+  "doctor": "Dr. Sanjay",
+  "date": "2026-11-26",
+  "time": "10:30",
+  "mode": "Online",
+  "patientName": "Ravi Kumar",
+  "age": 30,
+  "gender": "Male",
+  "phone": "9876543210",
+  "email": "ravi@example.com",
+  "reason": "Regular checkup"
+}
+```
+
+Successful response:
+
+```json
+{
+  "message": "Appointment booked successfully",
+  "data": { "...": "saved appointment" }
+}
+```
+
+## Notes
+
+- This is a demo project: there is no authentication, admin panel, or payment integration.
+- CORS is enabled for all origins on the backend so the static frontend can call the API during local development.
+- For production, move the MongoDB URI and API URL into environment variables, restrict CORS, and add input validation.
